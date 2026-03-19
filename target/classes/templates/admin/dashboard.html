@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head('Admin Dashboard')}"></head>
+<body>
+<div class="container-fluid admin-shell">
+    <div class="row g-0 min-vh-100">
+        <div class="col-xl-2 col-lg-3 d-none d-lg-block">
+            <div th:replace="~{fragments/admin-sidebar :: sidebar}"></div>
+        </div>
+        <div class="col-xl-10 col-lg-9">
+            <div class="p-4 p-lg-5">
+                <div th:replace="~{fragments/alerts :: alerts}"></div>
+
+                <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+                    <div>
+                        <h1 class="fw-bold text-white mb-1">Dashboard</h1>
+                        <p class="text-secondary mb-0">Tổng quan người dùng, doanh thu, bình luận, lượt xem và gói thành viên.</p>
+                    </div>
+                    <a class="btn btn-outline-light" th:href="@{/}">Mở website</a>
+                </div>
+
+                <div class="row g-4 mb-4">
+                    <div class="col-md-6 col-xl-4"><div class="dashboard-card"><span>Total Users</span><h3 th:text="${stats.totalUsers}">0</h3></div></div>
+                    <div class="col-md-6 col-xl-4"><div class="dashboard-card"><span>Total Movies</span><h3 th:text="${stats.totalMovies}">0</h3></div></div>
+                    <div class="col-md-6 col-xl-4"><div class="dashboard-card"><span>Total Comments</span><h3 th:text="${stats.totalComments}">0</h3></div></div>
+                    <div class="col-md-6 col-xl-4"><div class="dashboard-card"><span>Total Views</span><h3 th:text="${stats.totalViewCount}">0</h3></div></div>
+                    <div class="col-md-6 col-xl-4"><div class="dashboard-card"><span>Subscription Revenue</span><h3 th:text="${#numbers.formatDecimal(stats.walletRevenue, 0, 'COMMA', 0, 'POINT')} + ' đ'">0 đ</h3></div></div>
+                    <div class="col-md-6 col-xl-4"><div class="dashboard-card"><span>Active Subscriptions</span><h3 th:text="${stats.activeSubscriptions}">0</h3></div></div>
+                </div>
+
+                <div class="row g-4">
+                    <div class="col-xl-6">
+                        <div class="glass-panel h-100">
+                            <h3 class="h5 text-white mb-3">Giao dịch gần đây</h3>
+                            <div class="table-responsive">
+                                <table class="table table-dark align-middle mb-0">
+                                    <thead><tr><th>User</th><th>Loại</th><th>Số tiền</th><th>Thời gian</th></tr></thead>
+                                    <tbody>
+                                    <tr th:each="tx : ${latestTransactions}">
+                                        <td th:text="${tx.user.email}">user</td>
+                                        <td th:text="${tx.type}">DEPOSIT</td>
+                                        <td th:text="${#numbers.formatDecimal(tx.amount, 0, 'COMMA', 0, 'POINT')} + ' đ'">0</td>
+                                        <td th:text="${#temporals.format(tx.createdAt, 'dd/MM/yyyy HH:mm')}">time</td>
+                                    </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-6">
+                        <div class="glass-panel h-100">
+                            <h3 class="h5 text-white mb-3">Lịch sử gói gần đây</h3>
+                            <div class="table-responsive">
+                                <table class="table table-dark align-middle mb-0">
+                                    <thead><tr><th>User</th><th>Plan</th><th>Trạng thái</th><th>Hiệu lực</th></tr></thead>
+                                    <tbody>
+                                    <tr th:each="item : ${latestSubscriptions}">
+                                        <td th:text="${item.user.email}">user</td>
+                                        <td th:text="${item.plan.name}">Premium</td>
+                                        <td th:text="${item.status}">ACTIVE</td>
+                                        <td th:text="${item.startDate + ' → ' + item.endDate}">date</td>
+                                    </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
