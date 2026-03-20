@@ -48,4 +48,20 @@ document.addEventListener('DOMContentLoaded', () => {
             applyTheme(getSystemTheme(), false);
         }
     });
+
+    const navbar = document.querySelector('.app-navbar');
+    const isHomePage = document.body.classList.contains('home-page');
+
+    if (navbar && isHomePage) {
+        const toggleNavbarScrolled = () => {
+            if (window.scrollY > 24) {
+                navbar.classList.add('navbar-scrolled');
+            } else {
+                navbar.classList.remove('navbar-scrolled');
+            }
+        };
+
+        toggleNavbarScrolled();
+        window.addEventListener('scroll', toggleNavbarScrolled, { passive: true });
+    }
 });

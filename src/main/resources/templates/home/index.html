@@ -1,10 +1,8 @@
 <!DOCTYPE html>
 <html lang="vi" xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/head :: head('Trang chủ')}"></head>
-<body>
+<body class="home-page">
 <div th:replace="~{fragments/navbar :: navbar}"></div>
-<div th:replace="~{fragments/alerts :: alerts}"></div>
-
 <main class="pb-5">
     <section class="hero-home" th:if="${banners != null and !#lists.isEmpty(banners)}">
         <div id="heroCarousel" class="carousel slide carousel-fade" data-bs-ride="carousel">
@@ -45,7 +43,9 @@
             <a th:href="@{/movies}" class="btn btn-surface-outline">Khám phá toàn bộ</a>
         </div>
         <div class="row row-cols-2 row-cols-md-3 row-cols-xl-5 row-cols-xxl-6 g-4">
-            <div th:each="movie : ${sections['featured']}" th:replace="~{fragments/movie-card :: movieCard(movie=${movie})}"></div>
+            <th:block th:each="movie : ${sections['featured']}">
+                <div th:replace="~{fragments/movie-card :: movieCard(movie=${movie})}"></div>
+            </th:block>
         </div>
     </section>
 
@@ -58,8 +58,10 @@
             </div>
             <a class="btn btn-surface-outline" th:href="@{/user/history}">Xem lịch sử</a>
         </div>
-        <div class="row row-cols-2 row-cols-md-3 row-cols-xl-5 row-cols-xxl-6 g-4">
-            <div th:each="movie : ${sections['continueWatching']}" th:replace="~{fragments/movie-card :: movieCard(movie=${movie})}"></div>
+       <div class="row row-cols-2 row-cols-md-3 row-cols-xl-5 row-cols-xxl-6 g-4">
+            <th:block th:each="movie : ${sections['continueWatching']}">
+                <div th:replace="~{fragments/movie-card :: movieCard(movie=${movie})}"></div>
+            </th:block>
         </div>
     </section>
 
@@ -72,8 +74,10 @@
                         <h2 class="section-title">Phim mới</h2>
                     </div>
                 </div>
-                <div class="row row-cols-2 row-cols-md-3 row-cols-xl-4 row-cols-xxl-5 g-4">
-                    <div th:each="movie : ${sections['latest']}" th:replace="~{fragments/movie-card :: movieCard(movie=${movie})}"></div>
+               <div class="row row-cols-2 row-cols-md-3 row-cols-xl-4 row-cols-xxl-5 g-4">
+                    <th:block th:each="movie : ${sections['latest']}">
+                        <div th:replace="~{fragments/movie-card :: movieCard(movie=${movie})}"></div>
+                    </th:block>
                 </div>
             </div>
             <aside class="glass-panel side-rail">
@@ -99,7 +103,9 @@
             </div>
         </div>
         <div class="row row-cols-2 row-cols-md-3 row-cols-xl-5 row-cols-xxl-6 g-4">
-            <div th:each="movie : ${sections['popular']}" th:replace="~{fragments/movie-card :: movieCard(movie=${movie})}"></div>
+            <th:block th:each="movie : ${sections['popular']}">
+                <div th:replace="~{fragments/movie-card :: movieCard(movie=${movie})}"></div>
+            </th:block>
         </div>
     </section>
 </main>

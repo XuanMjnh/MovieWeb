@@ -74,7 +74,6 @@ public class AdminMovieController {
         request.setDurationMinutes(movie.getDurationMinutes());
         request.setMovieType(movie.getMovieType());
         request.setAccessLevel(movie.getAccessLevel());
-        request.setCountryId(movie.getCountry() == null ? null : movie.getCountry().getId());
         request.setTrailerUrl(movie.getTrailerUrl());
         request.setExistingPosterUrl(movie.getPosterUrl());
         request.setExistingBackdropUrl(movie.getBackdropUrl());
@@ -82,8 +81,15 @@ public class AdminMovieController {
         request.setPopular(movie.isPopular());
         request.setActive(movie.isActive());
         request.setGenreIds(movie.getGenres().stream().map(g -> g.getId()).toList());
-        request.setActorIds(movie.getActors().stream().map(a -> a.getId()).toList());
-        request.setDirectorIds(movie.getDirectors().stream().map(d -> d.getId()).toList());
+        request.setCountryName(movie.getCountry() == null ? "" : movie.getCountry().getName());
+        request.setActorNames(movie.getActors().stream()
+                .map(a -> a.getName())
+                .sorted()
+                .collect(java.util.stream.Collectors.joining(", ")));
+        request.setDirectorNames(movie.getDirectors().stream()
+                .map(d -> d.getName())
+                .sorted()
+                .collect(java.util.stream.Collectors.joining(", ")));
         prepareMovieForm(model, request);
         return "admin/movie-form";
     }
@@ -164,10 +170,7 @@ public class AdminMovieController {
 
     private void prepareMovieForm(Model model, AdminMovieRequest request) {
         model.addAttribute("movieForm", request);
-        model.addAttribute("countries", countryRepository.findAllByOrderByNameAsc());
         model.addAttribute("genres", genreRepository.findAllByOrderByNameAsc());
-        model.addAttribute("actors", actorRepository.findAllByOrderByNameAsc());
-        model.addAttribute("directors", directorRepository.findAllByOrderByNameAsc());
         model.addAttribute("accessLevels", com.streaming.movieplatform.enums.AccessLevel.values());
         model.addAttribute("movieTypes", com.streaming.movieplatform.enums.MovieType.values());
     }

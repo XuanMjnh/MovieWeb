@@ -41,6 +41,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import java.util.Arrays;
+import java.util.LinkedHashSet;
+import java.util.stream.Collectors;
+
 @Service
 @Transactional
 public class MovieServiceImpl implements MovieService {
@@ -265,8 +269,7 @@ public class MovieServiceImpl implements MovieService {
         Movie movie = request.getId() == null ? new Movie() : movieRepository.findById(request.getId())
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy phim để cập nhật"));
 
-        Country country = countryRepository.findById(request.getCountryId())
-                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy quốc gia"));
+        Country country = getOrCreateCountry(request.getCountryName());
 
         movie.setTitle(request.getTitle().trim());
         movie.setOriginalTitle(request.getOriginalTitle());
@@ -284,16 +287,33 @@ public class MovieServiceImpl implements MovieService {
         movie.setPosterUrl(storageService.store(request.getPosterFile(), "posters", request.getExistingPosterUrl()));
         movie.setBackdropUrl(storageService.store(request.getBackdropFile(), "backdrops", request.getExistingBackdropUrl()));
 
-        Set<Genre> genres = new HashSet<>(genreRepository.findAllById(request.getGenreIds() == null ? java.util.List.of() : request.getGenreIds()));
-        Set<Actor> actors = new HashSet<>(actorRepository.findAllById(request.getActorIds() == null ? java.util.List.of() : request.getActorIds()));
-        Set<Director> directors = new HashSet<>(directorRepository.findAllById(request.getDirectorIds() == null ? java.util.List.of() : request.getDirectorIds()));
+        Set<Genre> genres = new HashSet<>(
+        genreRepository.findAllById(request.getGenreIds() == null ? List.of() : request.getGenreIds())
+);
+
+        Set<Actor> actors = parseNames(request.getActorNames()).stream()
+                .map(this::getOrCreateActor)
+                .collect(Collectors.toCollection(LinkedHashSet::new));
+
+        Set<Director> directors = parseNames(request.getDirectorNames()).stream()
+                .map(this::getOrCreateDirector)
+                .collect(Collectors.toCollection(LinkedHashSet::new));
+
         movie.setGenres(genres);
         movie.setActors(actors);
         movie.setDirectors(directors);
 
-        Movie savedMovie = movieRepository.save(movie);
-        savedMovie.setSlug(SlugUtil.toSlug(savedMovie.getTitle()) + "-" + savedMovie.getId());
-        return movieRepository.save(savedMovie);
+        String baseSlug = SlugUtil.toSlug(request.getTitle());
+
+        if (movie.getId() == null) {
+            movie.setSlug(baseSlug + "-" + System.currentTimeMillis());
+            Movie savedMovie = movieRepository.save(movie);
+            savedMovie.setSlug(baseSlug + "-" + savedMovie.getId());
+            return movieRepository.save(savedMovie);
+        } else {
+            movie.setSlug(baseSlug + "-" + movie.getId());
+            return movieRepository.save(movie);
+        }
     }
 
     @Override
@@ -321,5 +341,50 @@ public class MovieServiceImpl implements MovieService {
     @Override
     public void deleteEpisode(Long episodeId) {
         episodeRepository.deleteById(episodeId);
+    }
+
+    private Country getOrCreateCountry(String countryName) {
+        String normalizedName = normalizeName(countryName);
+        return countryRepository.findByNameIgnoreCase(normalizedName)
+                .orElseGet(() -> {
+                    Country country = new Country();
+                    country.setName(normalizedName);
+                    return countryRepository.save(country);
+                });
+    }
+
+    private Actor getOrCreateActor(String actorName) {
+        String normalizedName = normalizeName(actorName);
+        return actorRepository.findByNameIgnoreCase(normalizedName)
+                .orElseGet(() -> {
+                    Actor actor = new Actor();
+                    actor.setName(normalizedName);
+                    return actorRepository.save(actor);
+                });
+    }
+
+    private Director getOrCreateDirector(String directorName) {
+        String normalizedName = normalizeName(directorName);
+        return directorRepository.findByNameIgnoreCase(normalizedName)
+                .orElseGet(() -> {
+                    Director director = new Director();
+                    director.setName(normalizedName);
+                    return directorRepository.save(director);
+                });
+    }
+
+    private LinkedHashSet<String> parseNames(String rawValue) {
+        if (rawValue == null || rawValue.isBlank()) {
+            return new LinkedHashSet<>();
+        }
+
+        return Arrays.stream(rawValue.split(","))
+                .map(this::normalizeName)
+                .filter(name -> !name.isBlank())
+                .collect(Collectors.toCollection(LinkedHashSet::new));
+    }
+
+    private String normalizeName(String value) {
+        return value == null ? "" : value.trim().replaceAll("\\s+", " ");
     }
 }

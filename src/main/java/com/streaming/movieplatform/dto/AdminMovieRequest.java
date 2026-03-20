@@ -40,8 +40,9 @@ public class AdminMovieRequest {
     @NotNull(message = "Quyền truy cập không được để trống")
     private AccessLevel accessLevel;
 
-    @NotNull(message = "Quốc gia không được để trống")
-    private Long countryId;
+    @NotBlank(message = "Quốc gia không được để trống")
+    @Size(max = 120, message = "Quốc gia tối đa 120 ký tự")
+    private String countryName;
 
     private String trailerUrl;
     private String existingPosterUrl;
@@ -52,8 +53,8 @@ public class AdminMovieRequest {
     private boolean popular;
     private boolean active = true;
     private List<Long> genreIds = new ArrayList<>();
-    private List<Long> actorIds = new ArrayList<>();
-    private List<Long> directorIds = new ArrayList<>();
+    private String actorNames;
+    private String directorNames;
 
     public Long getId() {
         return id;
@@ -127,13 +128,6 @@ public class AdminMovieRequest {
         this.accessLevel = accessLevel;
     }
 
-    public Long getCountryId() {
-        return countryId;
-    }
-
-    public void setCountryId(Long countryId) {
-        this.countryId = countryId;
-    }
 
     public String getTrailerUrl() {
         return trailerUrl;
@@ -207,19 +201,27 @@ public class AdminMovieRequest {
         this.genreIds = genreIds;
     }
 
-    public List<Long> getActorIds() {
-        return actorIds;
+    public String getCountryName() {
+        return countryName;
     }
 
-    public void setActorIds(List<Long> actorIds) {
-        this.actorIds = actorIds;
+    public void setCountryName(String countryName) {
+        this.countryName = countryName;
     }
 
-    public List<Long> getDirectorIds() {
-        return directorIds;
+    public String getActorNames() {
+        return actorNames;
     }
 
-    public void setDirectorIds(List<Long> directorIds) {
-        this.directorIds = directorIds;
+    public void setActorNames(String actorNames) {
+        this.actorNames = actorNames;
+    }
+
+    public String getDirectorNames() {
+        return directorNames;
+    }
+
+    public void setDirectorNames(String directorNames) {
+        this.directorNames = directorNames;
     }
 }
